@@ -354,11 +354,11 @@ const CARD = {
            ['Letters','"Laundry World" routed from ½" white acrylic, glued on the ribbon face.','#fbfbfb']],
     size:['Overall',"12'-10½\" × 10'-0½\""]},
   canopy:{pill:'Sign F', title:'Satisfaction Guaranteed',
-    idea:'White front-lit channel letters, flush on the 10" fascia of the new entry canopy – no spacers, no raceway.',
+    idea:'White front-lit channel letters with black returns, flush on the 10" fascia of the new entry canopy – no spacers, no raceway.',
     steps:[['Studs','Threaded studs through the fascia, nuts inside; the wire runs in the canopy frame.','#9aa1a6'],
            ['Closed back','.063" aluminum – no halo on the canopy.','#e3e5e1'],
            ['White LEDs','High-output 6500K.','#ffffff'],
-           ['Returns','5" deep .040" prefinished white aluminum.','#f0f1ed'],
+           ['Returns','5" deep .040" prefinished black aluminum, white inside.','#1b1b1b'],
            ['Face','3/16" #7328 white acrylic.','#f7f8f5'],
            ['Trimcap','¾" white trimcap.','#e7e9e5']],
     size:['Overall',"14'-8¾\" × 0'-8\""]}
@@ -451,7 +451,7 @@ const M = {
   ribDk: std(0x870607,0.45,0,{polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-4}),
   ribRet: std(0xc81a1a,0.45,0.1), acrylic: std(0xfbfbfb,0.25),
   // F
-  wFace: std(0xf6f7f4,0.35), wRet: std(0xf0f1ed,0.5,0.05), wTrim: std(0xe9ebe7,0.35), wBack: std(0xdfe1de,0.5,0.3),
+  wFace: std(0xf6f7f4,0.35), wRet: std(0x161616,0.45,0.15), wTrim: std(0xe9ebe7,0.35), wBack: std(0xdfe1de,0.5,0.3),
   hidden: new THREE.MeshBasicMaterial({visible:false}),
 };
 M.retInF = M.retIn;
@@ -675,7 +675,7 @@ function placeLabels(){
   for(const L of LABELS){
     let vis = state.labels && finished;
     if(L.tag) vis = vis && state.focus==='all' && !state.how && dist>700 && _v.copy(camera.position).sub(L.pos).dot(L.n)>0;
-    else { const e=EXF[state.focus]||0; vis = vis && L.focus===state.focus && dist<1900 && (state.how ? e>0.6 : (L.asm && e<0.05)); }
+    else { const e=EXF[state.focus]||0; vis = vis && L.focus===state.focus && dist<1900 && (state.how ? (e>0.6 && !L.asmOnly) : (L.asm && e<0.05 && !L.howOnly)); }
     L.obj.visible = vis;
     if(!vis) continue;
     if(L.tag){ L.obj.position.copy(L.pos); continue; }
@@ -724,10 +724,12 @@ function buildLabels(){
   addLabel({focus:'canopy', num:1, text:FS[0][0], root:FC, x:sLow[0], y:sLow[1], layer:0, dz:0.5});
   addLabel({focus:'canopy', num:2, text:FS[1][0], root:FC, x:fMid[0]+0.4, y:fMid[1], layer:1, dz:0.1});
   addLabel({focus:'canopy', num:3, text:FS[2][0], root:FC, x:lTop[0], y:lTop[1], layer:2, dz:0.3});
-  addLabel({focus:'canopy', num:4, text:'5" white returns', root:FC, x:fLow[0], y:fLow[1], layer:3, dz:2.5, asm:true});
+  addLabel({focus:'canopy', num:4, text:'5" black returns', root:FC, x:fLow[0], y:fLow[1], layer:3, dz:2.5}); LABELS[LABELS.length-1].howOnly=true;
+  const FLr=F.rec.letters[13].o[0][0], fLast=extreme(FLr,p=>p[0]-Math.abs(p[1]-158)*0.5);
+  addLabel({focus:'canopy', num:4, text:'5" black returns', root:F.root, x:fLast[0], y:fLast[1], layer:null, dz:2.5, asm:true}); LABELS[LABELS.length-1].asmOnly=true;
   addLabel({focus:'canopy', num:5, text:'White face', root:FC, x:fMid[0]+0.5, y:fMid[1], layer:4, dz:0.2, asm:true});
   addLabel({focus:'canopy', num:6, text:'¾" white trimcap', root:FC, x:at(1)[0], y:fyt-0.1, layer:5, dz:0.75});
-  addLabel({focus:'canopy', num:'', text:'Canopy · by others', root:F.root, x:F.rec.bounds[2]+18, y:153, layer:null, dz:-20, asm:true});
+  addLabel({focus:'canopy', num:'', text:'Canopy · by others', root:F.root, x:ECL+34, y:152.5, layer:null, dz:-12, asm:true}); LABELS[LABELS.length-1].asmOnly=true;
   // sign tags for the wide views
   const tag=(id,name,k,x,y)=>{ addLabel({focus:'all', num:id, text:name, tag:true}); const L=LABELS[LABELS.length-1]; L.pos=W2(k,x,y,12); L.n=WALL[k].n; };
   tag('A','Laundromat','front',257,300); tag('B','Globe','front',ECL,336); tag('C','Open 24 hours','front',1052,300);
